@@ -391,14 +391,17 @@ details.bm-card .bm-once+*{}
 .grid-head p{font-size:.8rem;color:var(--text2);margin-top:4px;line-height:1.6}
 .grid-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;width:100%;max-width:1000px;padding:8px 14px 24px}
 .grid-card{position:relative;background:linear-gradient(to bottom,var(--panel2),var(--panel));border:2px solid var(--border);border-radius:var(--radius2);overflow:hidden;cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .12s;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
-.grid-card:hover{border-color:var(--accent2)}
-.grid-card.sel{border-color:var(--gold);box-shadow:0 0 18px rgba(246,201,14,.45);transform:scale(1.02)}
+@media (hover:hover){.grid-card:hover{border-color:var(--accent2)}}
+.grid-card.sel{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold),0 0 18px rgba(246,201,14,.45);transform:scale(1.02);background:linear-gradient(to bottom,#3a3a26,#2a2a1c)}
+.grid-card.sel .grid-name{color:var(--gold)}
 .grid-img{position:relative;width:100%;aspect-ratio:460/215;background:var(--bg2);overflow:hidden}
 .grid-img img{width:100%;height:100%;object-fit:cover;display:block}
 .grid-name{font-size:.74rem;font-weight:700;color:#fff;padding:6px 8px 0;line-height:1.25;min-height:2.5em}
 .grid-price{font-size:.68rem;color:var(--accent2);padding:0 8px 6px;min-height:1.2em}
-.grid-heart{position:absolute;top:6px;right:6px;font-size:1.15rem;opacity:0;transform:scale(.4);transition:opacity .15s,transform .15s;text-shadow:0 0 6px #000;color:#ff5e8a}
-.grid-card.sel .grid-heart{opacity:1;transform:scale(1)}
+.grid-heart{position:absolute;top:6px;right:6px;width:30px;height:30px;border-radius:50%;background:var(--gold);color:#1b2838;font-size:1rem;line-height:30px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.6);opacity:0;transform:scale(.4);transition:opacity .15s,transform .15s}
+.grid-card.sel .grid-heart{opacity:1;transform:scale(1);animation:gridPop .38s cubic-bezier(.34,1.56,.64,1)}
+@keyframes gridPop{0%{transform:scale(.3)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion: reduce){.grid-card.sel .grid-heart{animation:none}}
 .grid-bar{position:sticky;bottom:0;width:100%;background:rgba(27,40,56,.96);border-top:1px solid var(--border2);padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;z-index:30}
 .grid-count{font-size:.85rem;font-weight:700;color:var(--gold)}
 .grid-count.over{color:var(--orange)}
@@ -463,7 +466,7 @@ tr.tier-first td{border-top:2px solid var(--border2)}
 .hw-step p{margin:3px 0 0;font-size:.82rem;line-height:1.65;color:var(--text2)}
 .hw-tips{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:.82rem;line-height:1.65}
 .kbd{display:inline-block;margin-left:8px;font-size:.66rem;font-family:monospace;font-weight:700;padding:1px 6px;border-radius:4px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.35);vertical-align:middle;line-height:1.4;opacity:.9}
-@media (hover:none),(max-width:700px){.kbd{display:none}}
+@media (hover:none),(max-width:700px){.kbd,.key-hint{display:none}}
 .raid-in{animation:raidIn .5s ease}
 @keyframes raidIn{0%{transform:translateX(60px) scale(.9);opacity:.2}100%{transform:none;opacity:1}}
 tr.sale td.rt-title{border-left:3px solid #7bb51d}
@@ -1099,7 +1102,7 @@ var LANGS = {
     rcResult: '📊 結果を見る', rcNext: '🔄 次のラウンドへ', rcBack: '⬅ 対戦に戻る',
     storeLink: '🔗 ストアページ',
     chooseL: '👈 こちらを優先する', chooseR: 'こちらを優先する 👉',
-    accuracyLow: '低（初回）', accuracyMid: '中', accuracyHigh: '高', accuracyPerfect: '非常に高い',
+    accuracyLow: 'まだ粗め（1周目）', accuracyMid: '中', accuracyHigh: '高', accuracyPerfect: '非常に高い',
     accuracy: '精度: ',
     streak: '連勝中',
     battles: '対戦',
@@ -1174,7 +1177,7 @@ var LANGS = {
     rcResult: '📊 View Results', rcNext: '🔄 Next Round', rcBack: '⬅ Back to battle',
     storeLink: '🔗 Store Page',
     chooseL: '👈 Prioritize this', chooseR: 'Prioritize this 👉',
-    accuracyLow: 'Low (1st round)', accuracyMid: 'Medium', accuracyHigh: 'High', accuracyPerfect: 'Very High',
+    accuracyLow: 'Rough (1st round)', accuracyMid: 'Medium', accuracyHigh: 'High', accuracyPerfect: 'Very High',
     accuracy: 'Accuracy: ',
     streak: 'win streak',
     battles: 'battles',
@@ -1249,7 +1252,7 @@ var LANGS = {
     rcResult: '📊 查看结果', rcNext: '🔄 下一轮', rcBack: '⬅ 返回对战',
     storeLink: '🔗 商店页面',
     chooseL: '👈 优先选这个', chooseR: '优先选这个 👉',
-    accuracyLow: '低（第1轮）', accuracyMid: '中', accuracyHigh: '高', accuracyPerfect: '非常高',
+    accuracyLow: '较粗（第1轮）', accuracyMid: '中', accuracyHigh: '高', accuracyPerfect: '非常高',
     accuracy: '精确度: ',
     streak: '连胜',
     battles: '场对战',
@@ -1324,7 +1327,7 @@ var LANGS = {
     rcResult: '📊 Результаты', rcNext: '🔄 Следующий раунд', rcBack: '⬅ Назад',
     storeLink: '🔗 Страница магазина',
     chooseL: '👈 Приоритет этому', chooseR: 'Приоритет этому 👉',
-    accuracyLow: 'Низкая (1-й раунд)', accuracyMid: 'Средняя', accuracyHigh: 'Высокая', accuracyPerfect: 'Очень высокая',
+    accuracyLow: 'Примерная (1-й раунд)', accuracyMid: 'Средняя', accuracyHigh: 'Высокая', accuracyPerfect: 'Очень высокая',
     accuracy: 'Точность: ',
     streak: 'побед подряд',
     battles: 'сравнений',
@@ -1399,7 +1402,7 @@ var LANGS = {
     rcResult: '📊 Ver Resultados', rcNext: '🔄 Próxima Rodada', rcBack: '⬅ Voltar',
     storeLink: '🔗 Página da Loja',
     chooseL: '👈 Priorizar este', chooseR: 'Priorizar este 👉',
-    accuracyLow: 'Baixa (1ª rodada)', accuracyMid: 'Média', accuracyHigh: 'Alta', accuracyPerfect: 'Muito Alta',
+    accuracyLow: 'Aproximada (1ª rodada)', accuracyMid: 'Média', accuracyHigh: 'Alta', accuracyPerfect: 'Muito Alta',
     accuracy: 'Precisão: ',
     streak: 'vitórias seguidas',
     battles: 'batalhas',
@@ -1474,7 +1477,7 @@ var LANGS = {
     rcResult: '📊 Ergebnisse', rcNext: '🔄 Nächste Runde', rcBack: '⬅ Zurück',
     storeLink: '🔗 Store-Seite',
     chooseL: '👈 Dieses priorisieren', chooseR: 'Dieses priorisieren 👉',
-    accuracyLow: 'Niedrig (1. Runde)', accuracyMid: 'Mittel', accuracyHigh: 'Hoch', accuracyPerfect: 'Sehr hoch',
+    accuracyLow: 'Grob (1. Runde)', accuracyMid: 'Mittel', accuracyHigh: 'Hoch', accuracyPerfect: 'Sehr hoch',
     accuracy: 'Genauigkeit: ',
     streak: 'Siegesserie',
     battles: 'Kämpfe',
@@ -1752,7 +1755,7 @@ var FLOW_ADD = {
     combo: 'COMBO',
     tDoneTitle: '🎉 仕分け完了！',
     tDoneSub: '{p}本が予選に進出。ここからは4枚バトルです。',
-    tDoneSubFew: '進出ゲームが少ないので、予選は{p}本で行います。',
+    tDoneSubFew: 'タップしたゲームが少なかったので、ほかのゲームも加えて{p}本で予選をします。',
     tDoneBtn: '予選スタート ▶',
     qBadge: '予選 {r}周目',
     qStep1: '👑 一番欲しいのはどれ？',
@@ -1776,7 +1779,7 @@ var FLOW_ADD = {
     combo: 'COMBO',
     tDoneTitle: '🎉 Sorting complete!',
     tDoneSub: '{p} games advance to the qualifier. Time for 4-card battles.',
-    tDoneSubFew: 'Few games advanced, so the qualifier uses {p} games.',
+    tDoneSubFew: 'You tapped only a few games, so others were added. The qualifier uses {p} games.',
     tDoneBtn: 'Start qualifier ▶',
     qBadge: 'Qualifier round {r}',
     qStep1: '👑 Which one do you want the most?',
@@ -1800,7 +1803,7 @@ var FLOW_ADD = {
     combo: 'COMBO',
     tDoneTitle: '🎉 分类完成！',
     tDoneSub: '{p} 款游戏进入预选。接下来是四选一对决。',
-    tDoneSubFew: '进入预选的游戏较少，因此预选使用 {p} 款。',
+    tDoneSubFew: '你点选的游戏较少，已补充其他游戏，共 {p} 款进入预选。',
     tDoneBtn: '开始预选 ▶',
     qBadge: '预选 第 {r} 轮',
     qStep1: '👑 最想要哪一个？',
@@ -1824,7 +1827,7 @@ var FLOW_ADD = {
     combo: 'КОМБО',
     tDoneTitle: '🎉 Сортировка завершена!',
     tDoneSub: 'В отборочный этап проходит игр: {p}. Дальше — бои на 4 карточки.',
-    tDoneSubFew: 'Прошло мало игр, поэтому в отборе участвуют {p} игр.',
+    tDoneSubFew: 'Вы отметили мало игр, поэтому добавлены другие. В отборе участвуют {p} игр.',
     tDoneBtn: 'Начать отбор ▶',
     qBadge: 'Отбор, круг {r}',
     qStep1: '👑 Какую игру вы хотите больше всего?',
@@ -1848,7 +1851,7 @@ var FLOW_ADD = {
     combo: 'COMBO',
     tDoneTitle: '🎉 Triagem concluída!',
     tDoneSub: '{p} jogos avançam para a fase classificatória. Agora vêm as batalhas de 4 cartas.',
-    tDoneSubFew: 'Poucos jogos avançaram, então a fase usa {p} jogos.',
+    tDoneSubFew: 'Você marcou poucos jogos, então adicionamos outros. A fase usa {p} jogos.',
     tDoneBtn: 'Começar a fase ▶',
     qBadge: 'Classificatória, rodada {r}',
     qStep1: '👑 Qual você quer mais?',
@@ -1872,7 +1875,7 @@ var FLOW_ADD = {
     combo: 'COMBO',
     tDoneTitle: '🎉 Sortierung abgeschlossen!',
     tDoneSub: '{p} Spiele kommen in die Qualifikation. Jetzt folgen die 4-Karten-Duelle.',
-    tDoneSubFew: 'Es sind nur wenige Spiele weitergekommen, daher nutzt die Qualifikation {p} Spiele.',
+    tDoneSubFew: 'Du hast nur wenige Spiele markiert, daher kommen weitere dazu. Die Qualifikation nutzt {p} Spiele.',
     tDoneBtn: 'Qualifikation starten ▶',
     qBadge: 'Qualifikation, Runde {r}',
     qStep1: '👑 Welches willst du am meisten?',
@@ -4466,7 +4469,7 @@ function loadDemo(){
     {appid:'646570',name:'Slay the Spire',price:'¥2,480',release:'2019年1月23日'},
     {appid:'413150',name:'Stardew Valley',price:'¥980',release:'2016年2月26日'},
     {appid:'1174180',name:'Red Dead Redemption 2',price:'¥9,680',release:'2019年12月5日'},
-    {appid:'1203220',name:'DEATH STRANDING',price:'¥6,490',release:'2020年7月14日'},
+    {appid:'1190460',name:'DEATH STRANDING',price:'¥6,490',release:'2020年7月14日'},
     {appid:'230410',name:'Warframe',price:t('free'),release:'2013年3月25日'},
     {appid:'1517290',name:'Battlefield 2042',price:'¥8,778',release:'2021年11月19日'},
     {appid:'271590',name:'Grand Theft Auto V',price:'¥3,090',release:'2015年4月14日'}
@@ -5203,7 +5206,7 @@ function renderGrid(){
     el.setAttribute('data-id',g.appid);
     el.onclick=(function(id){ return function(){ gridToggle(id); }; })(g.appid);
     el.innerHTML='<div class="grid-img"><img src="'+esc(g.capsule)+'" alt="" loading="lazy" onerror="this.style.display=\'none\';this.nextSibling.style.display=\'flex\'"><div class="quad-fb">'+esc(g.name)+'</div>'+(g.disc>0?'<div class="grid-sale">-'+g.disc+'%</div>':'')+'</div>'
-      +'<div class="grid-name">'+esc(g.name)+'</div><div class="grid-price" data-pl="'+esc(g.appid)+'">'+priceInfoHtml(g)+'</div><div class="grid-heart">❤</div>';
+      +'<div class="grid-name">'+esc(g.name)+'</div><div class="grid-price" data-pl="'+esc(g.appid)+'">'+priceInfoHtml(g)+'</div><div class="grid-heart">✓</div>';
     box.appendChild(el);
   }
   document.getElementById('grid-page').textContent=(f.gridPage+1)+' / '+pages;
