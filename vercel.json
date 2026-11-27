@@ -1,6 +1,8 @@
 {
   "outputDirectory": "moved",
-  "rewrites": [
-    { "source": "/(.*)", "destination": "/index.html" }
+  "redirects": [
+    { "source": "/index.html", "destination": "https://steam-wishlist-ranker.pages.dev/", "statusCode": 301 },
+    { "source": "/:path(.+)\\.html", "destination": "https://steam-wishlist-ranker.pages.dev/:path", "statusCode": 301 },
+    { "source": "/:path*", "destination": "https://steam-wishlist-ranker.pages.dev/:path*", "statusCode": 301 }
   ]
 }
