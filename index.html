@@ -423,6 +423,14 @@ details.bm-card .bm-once+*{}
 /* 手動の広告枠（AD_SLOTS に ID が入っているものだけ表示）。ボタンから離して置く */
 .ad-slot{width:100%;max-width:900px;margin:40px auto 8px}
 .ad-slot:empty{display:none}
+/* ほかのアプリの紹介。AdSense の枠が空のあいだだけ出す（2026-11-30） */
+.house{display:flex;gap:12px;align-items:center;padding:10px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius2);color:var(--text);text-decoration:none}
+.house:hover{border-color:var(--border2)}
+.house img{flex:none;width:128px;height:auto;aspect-ratio:40/21;border-radius:var(--radius)}
+.house-t{display:flex;flex-direction:column;min-width:0;font-size:.8rem;line-height:1.5;color:var(--text2)}
+.house-t small{font-size:.7rem}
+.house-t b{font-size:.95rem;color:var(--text)}
+@media(max-width:400px){.house img{width:96px}}
 /* ゲーム中の画面には広告を置かない（素早くタップするので誤クリックを誘う） */
 .ad-battle-bottom,.ad-space{display:none}
 /* 上下に固定される自動広告（アンカー広告）が出たら、その分だけこちらの表示をずらす（watchAnchorAds） */
@@ -596,6 +604,8 @@ tr.sale td.rt-title{border-left:3px solid #7bb51d}
     <a href="https://x.com/4545nameless" target="_blank" rel="noopener" data-g="ftFollow">X でフォロー</a>
     <span class="ft-sep">·</span>
     <a href="mailto:4545nameless.contact@gmail.com" data-g="ftContact">お問い合わせ</a>
+    <span class="ft-sep">·</span>
+    <span id="ft-more"></span>
   </div>
 </div>
 
@@ -3857,6 +3867,21 @@ var FLOW22_ADD = {
   }
 })();
 
+// ほかのアプリの紹介（広告枠が空のあいだの紹介と、フッターのリンク）。アニバコは日本語だけなので ja のときだけ出す
+var FLOW23_ADD = {
+  ja: { houseLabel: 'つくった人のほかのアプリ', ftMore: 'ほかのアプリ', houseDddName: '夢絵日記', houseDdd: '見た夢を書くと、ばくが絵日記にしてくれる', houseAni: '今期のアニメをスワイプで選ぶと、配信日に合わせて見ていない話が溜まっていく' },
+  en: { houseLabel: 'More apps by the same maker', ftMore: 'More apps', houseDddName: 'Daydream Diary', houseDdd: 'Write down a dream, and Baku turns it into a picture diary.', houseAni: 'Swipe to pick this season’s anime, and unwatched episodes pile up on their air dates.' },
+  zh: { houseLabel: '同一作者的其他应用', ftMore: '其他应用', houseDddName: 'Daydream Diary', houseDdd: '写下你做的梦，貘会把它画成图画日记。', houseAni: '滑动挑选本季动画，未看的集数会按播出日自动累积。' },
+  ru: { houseLabel: 'Другие приложения автора', ftMore: 'Другие приложения', houseDddName: 'Daydream Diary', houseDdd: 'Запишите сон, и Баку превратит его в дневник с рисунком.', houseAni: 'Выбирайте аниме сезона свайпом, а непросмотренные серии копятся по датам выхода.' },
+  pt: { houseLabel: 'Outros apps do mesmo criador', ftMore: 'Mais apps', houseDddName: 'Daydream Diary', houseDdd: 'Escreva um sonho e o Baku o transforma num diário ilustrado.', houseAni: 'Escolha os animes da temporada deslizando, e os episódios não vistos se acumulam nas datas de estreia.' },
+  de: { houseLabel: 'Weitere Apps vom selben Entwickler', ftMore: 'Weitere Apps', houseDddName: 'Daydream Diary', houseDdd: 'Schreib einen Traum auf, und Baku macht daraus ein Bildertagebuch.', houseAni: 'Wähle die Anime der Saison per Wischen, ungesehene Folgen sammeln sich zum Sendetermin.' }
+};
+(function(){
+  for (var lg in FLOW23_ADD) {
+    if (!GUIDE_TEXT[lg]) GUIDE_TEXT[lg] = {};
+    for (var k in FLOW23_ADD[lg]) GUIDE_TEXT[lg][k] = FLOW23_ADD[lg][k];
+  }
+})();
 function gt(key){
   var l=GUIDE_TEXT[currentLang]||GUIDE_TEXT.ja;
   return l[key]||GUIDE_TEXT.ja[key]||key;
@@ -4091,6 +4116,7 @@ storeLinks.forEach(function(id){
   document.documentElement.lang = currentLang;
   document.title = gt('pageTitle');
   renderGuideTexts();
+  if (typeof renderHouse === 'function') renderHouse();
 }
 
 // ========== シェア文言（日本語は ja、それ以外の言語は英語共通） ==========
@@ -7005,6 +7031,7 @@ var AD_SLOTS={ start:'', result:'' };
 
 // 見えている画面の広告枠だけ読み込む（非表示の画面で読み込むと幅0で失敗するため）
 function initAdSlots(){
+  renderHouse();
   var els=document.querySelectorAll('.screen.active .ad-slot');
   for(var i=0;i<els.length;i++){
     var el=els[i],id=AD_SLOTS[el.getAttribute('data-slot')];
@@ -7012,6 +7039,32 @@ function initAdSlots(){
     el.setAttribute('data-done','1');
     el.innerHTML='<ins class="adsbygoogle" style="display:block" data-ad-client="'+AD_CLIENT+'" data-ad-slot="'+id+'" data-ad-format="auto" data-full-width-responsive="true"></ins>';
     try{ (window.adsbygoogle=window.adsbygoogle||[]).push({}); }catch(e){}
+  }
+}
+// 運営者のほかのアプリ。広告の数字（AD_SLOTS）が空の枠には、広告の代わりにこれを1つ出す。
+// AdSense が通って数字を入れたら、その枠は広告になる。フッターのリンク（#ft-more）はそのあとも残す
+function houseApps(){
+  var ja=currentLang==='ja',list=[];
+  if(ja) list.push({name:'アニバコ',href:'https://anibako.pages.dev/',img:'/house/anibako.jpg',text:gt('houseAni')});
+  list.push({name:gt('houseDddName'),href:'https://daydreamdiary.swranker.workers.dev/'+(ja?'':'en'),img:ja?'/house/daydreamdiary.jpg':'/house/daydreamdiary-en.jpg',text:gt('houseDdd')});
+  return list;
+}
+var housePick;
+function renderHouse(){
+  var apps=houseApps(),i,a,h;
+  if(housePick==null) housePick=Math.random();
+  var els=document.querySelectorAll('.ad-slot');
+  for(i=0;i<els.length;i++){
+    var el=els[i];
+    if(AD_SLOTS[el.getAttribute('data-slot')]) continue;
+    a=apps[Math.floor(housePick*apps.length)];
+    el.innerHTML='<a class="house" href="'+a.href+'" target="_blank" rel="noopener"><img src="'+a.img+'" alt="" width="160" height="84" loading="lazy"><span class="house-t"><small>'+esc(gt('houseLabel'))+'</small><b>'+esc(a.name)+'</b><span>'+esc(a.text)+'</span></span></a>';
+  }
+  var ft=document.getElementById('ft-more');
+  if(ft){
+    h=esc(gt('ftMore'))+': ';
+    for(i=0;i<apps.length;i++) h+=(i?' / ':'')+'<a href="'+apps[i].href+'" target="_blank" rel="noopener">'+esc(apps[i].name)+'</a>';
+    ft.innerHTML=h;
   }
 }
 initAdSlots();
