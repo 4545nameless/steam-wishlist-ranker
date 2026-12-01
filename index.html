@@ -445,6 +445,27 @@ body{padding-top:var(--ad-top,0px);padding-bottom:var(--ad-bottom,0px)}
 .share-foot b{color:#fff;font-size:.95rem}
 .rt-handle{cursor:grab;color:var(--text2);width:30px;text-align:center;user-select:none;font-size:1.1rem;touch-action:none}
 .sortable-ghost{opacity:.4}
+/* 購入シミュレーション（チェックしたゲームの合計） */
+.buy-chk{width:17px;height:17px;margin:0 8px 0 0;vertical-align:middle;accent-color:var(--gold);cursor:pointer}
+.buy-pad{display:inline-block;width:25px}
+@media (hover:none){.buy-chk{width:22px;height:22px}.buy-pad{width:30px}}
+.buy-sim{position:sticky;bottom:10px;z-index:40;width:100%;max-width:900px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 14px;background:rgba(22,32,48,.96);border:1px solid var(--border2);border-radius:var(--radius2);box-shadow:0 6px 24px rgba(0,0,0,.5)}
+.bs-title{font-weight:800;font-size:.85rem;color:var(--text);white-space:nowrap}
+.bs-sum{flex:1 1 220px;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;min-width:0}
+.bs-n{font-size:.8rem;color:var(--text2)}
+.bs-total{font-size:1.35rem;font-weight:900;color:var(--gold)}
+.bs-save{font-size:.78rem;color:#beee11}
+.bs-hint{font-size:.8rem;color:var(--text2)}
+.bs-btns{display:flex;gap:6px;flex-wrap:wrap}
+.result-total{text-align:center;line-height:1.3}
+.result-total .share-total-num{font-size:2.3rem}
+.rt-buy{display:inline-flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:2px 10px;margin-top:10px;padding:6px 16px;border:1px solid var(--gold);border-radius:999px;background:rgba(246,201,14,.1);font-size:.9rem;color:var(--text)}
+.rt-buy-num{font-size:1.25rem;font-weight:900;color:var(--gold)}
+.rt-buy-save{font-size:.8rem;color:#beee11}
+.bs-total.bump,.rt-buy-num.bump{display:inline-block;animation:bsBump .28s ease-out}
+@keyframes bsBump{0%{transform:scale(1)}40%{transform:scale(1.12)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.bs-total.bump,.rt-buy-num.bump{animation:none}}
+@media (max-width:700px){.buy-sim{padding:8px 10px;gap:6px 10px}.bs-title{display:none}.bs-total{font-size:1.2rem}.bs-btns .btn{padding:5px 10px;font-size:.75rem}}
 
 
 /* ===== v3: 価格・セール、キー操作ヒント、乱入戦 ===== */
@@ -807,6 +828,7 @@ tr.sale td.rt-title{border-left:3px solid #7bb51d}
       <h2 id="result-title">🏆 ランキング結果</h2>
       <p id="result-subtitle"></p>
     </div>
+    <div class="result-total" id="result-total" style="display:none"></div>
     <div class="podium" id="podium"></div>
     <div class="result-hint" data-g="rHint"></div>
     <div class="result-hint" id="sale-summary" style="display:none"></div>
@@ -828,6 +850,15 @@ tr.sale td.rt-title{border-left:3px solid #7bb51d}
         <tbody id="result-tbody"></tbody>
       </table>
     </div>
+  </div>
+  <div class="buy-sim" id="buy-sim" style="display:none">
+    <span class="bs-title" data-g="bsTitle">🛒 購入シミュレーション</span>
+    <span class="bs-sum" id="buy-sim-sum"></span>
+    <span class="bs-btns">
+      <button class="btn btn-dark btn-sm" onclick="buyPick('top')" data-g="bsTop">買える上位10本</button>
+      <button class="btn btn-dark btn-sm" onclick="buyPick('sale')" data-g="bsSale">セール中</button>
+      <button class="btn btn-dark btn-sm" onclick="buyPick('none')" data-g="bsClear">解除</button>
+    </span>
   </div>
   <div class="ad-slot" data-slot="result"></div>
 </div>
@@ -3882,6 +3913,21 @@ var FLOW23_ADD = {
     for (var k in FLOW23_ADD[lg]) GUIDE_TEXT[lg][k] = FLOW23_ADD[lg][k];
   }
 })();
+// 購入シミュレーション（結果画面で ☑ を付けたゲーム＝「今から買う」の合計。Steam に反映すると一番上に置いてカテゴリを付ける）
+var FLOW24_ADD = {
+  ja: { bsTitle: '🛒 今から買う', bsHint: '☑ を付けたゲームの合計が出ます', bsTop: '買える上位10本', bsSale: 'セール中', bsClear: '解除', bsCount: '{n}本', bsSave: '定価 {orig}・{save} お得', bsChk: '「今から買う」に入れる', catName4: '🛒 今から買う', catAlt4: '今から買う（Ranker）', rtBuy: '🛒 今から買う {n}本', rtSave: '{save} お得', bmBuyNote: '☑ を付けた{n}本は一番上に置き、Steam のカテゴリ「🛒 今から買う」を付けます。' },
+  en: { bsTitle: '🛒 Buying now', bsHint: 'Check games to see the total', bsTop: 'Top 10 buyable', bsSale: 'On sale', bsClear: 'Clear', bsCount: '{n} games', bsSave: 'Regular {orig} · you save {save}', bsChk: 'Add to "Buying now"', catName4: '🛒 Buying now', catAlt4: 'Buying now (Ranker)', rtBuy: '🛒 Buying now: {n}', rtSave: 'save {save}', bmBuyNote: 'Checked games ({n}) go to the top and get the Steam category "🛒 Buying now".' },
+  zh: { bsTitle: '🛒 现在就买', bsHint: '勾选游戏即可查看合计', bsTop: '可购买的前10款', bsSale: '打折中', bsClear: '清除', bsCount: '{n} 款', bsSave: '原价 {orig}・省 {save}', bsChk: '加入「现在就买」', catName4: '🛒 现在就买', catAlt4: '现在就买（Ranker）', rtBuy: '🛒 现在就买 {n} 款', rtSave: '省 {save}', bmBuyNote: '勾选的 {n} 款会放在最上面，并加上 Steam 分类「🛒 现在就买」。' },
+  ru: { bsTitle: '🛒 Покупаю сейчас', bsHint: 'Отметьте игры, чтобы увидеть сумму', bsTop: 'Топ-10 доступных', bsSale: 'Со скидкой', bsClear: 'Сбросить', bsCount: 'Игр: {n}', bsSave: 'Без скидки {orig} · экономия {save}', bsChk: 'Добавить в «Покупаю сейчас»', catName4: '🛒 Покупаю сейчас', catAlt4: 'Покупаю сейчас (Ranker)', rtBuy: '🛒 Покупаю сейчас: {n}', rtSave: 'экономия {save}', bmBuyNote: 'Отмеченные игры ({n}) встанут наверх и получат категорию Steam «🛒 Покупаю сейчас».' },
+  pt: { bsTitle: '🛒 Comprar agora', bsHint: 'Marque jogos para ver o total', bsTop: 'Top 10 à venda', bsSale: 'Em promoção', bsClear: 'Limpar', bsCount: '{n} jogos', bsSave: 'Preço cheio {orig} · economia de {save}', bsChk: 'Adicionar a "Comprar agora"', catName4: '🛒 Comprar agora', catAlt4: 'Comprar agora (Ranker)', rtBuy: '🛒 Comprar agora: {n}', rtSave: 'economia de {save}', bmBuyNote: 'Os {n} jogos marcados vão para o topo e recebem a categoria da Steam "🛒 Comprar agora".' },
+  de: { bsTitle: '🛒 Jetzt kaufen', bsHint: 'Spiele anhaken, um die Summe zu sehen', bsTop: 'Top 10 kaufbar', bsSale: 'Im Angebot', bsClear: 'Leeren', bsCount: '{n} Spiele', bsSave: 'Regulär {orig} · {save} gespart', bsChk: 'Zu „Jetzt kaufen“ hinzufügen', catName4: '🛒 Jetzt kaufen', catAlt4: 'Jetzt kaufen (Ranker)', rtBuy: '🛒 Jetzt kaufen: {n}', rtSave: '{save} gespart', bmBuyNote: 'Die {n} angehakten Spiele kommen nach oben und bekommen die Steam-Kategorie „🛒 Jetzt kaufen“.' }
+};
+(function(){
+  for (var lg in FLOW24_ADD) {
+    if (!GUIDE_TEXT[lg]) GUIDE_TEXT[lg] = {};
+    for (var k in FLOW24_ADD[lg]) GUIDE_TEXT[lg][k] = FLOW24_ADD[lg][k];
+  }
+})();
 function gt(key){
   var l=GUIDE_TEXT[currentLang]||GUIDE_TEXT.ja;
   return l[key]||GUIDE_TEXT.ja[key]||key;
@@ -3892,6 +3938,7 @@ function renderGuideTexts(){
   for(var i=0;i<els.length;i++){
     els[i].textContent=gt(els[i].getAttribute('data-g'));
   }
+  if(typeof state!=='undefined'&&state&&state.games) renderBuySim();
   var pids=['txt-privacy','txt-footer-privacy'];
   for(var j=0;j<pids.length;j++){
     var pa=document.getElementById(pids[j]);
@@ -5604,7 +5651,7 @@ function jsEsc(s){
 // toString() でそのまま埋め込むので、この関数の中には「コメント・% ・# ・日本語」を書かないこと（URL として壊れる）。
 // ids と tiers は同じ順番（tiers は 1 本 1 文字、0〜3 が区切り、9 は付けない）。names[k] が区切り k のカテゴリ名、alt[k] は名前が通らなかったときの代わり。
 // 1 回目は付けるだけ、2 回目以降（Ranker のカテゴリに中身がある）は今のカテゴリを確かめて、変わったものだけ付け替える。
-function swrApplyCats(ids,tiers,names,alt,msg){
+function swrApplyCats(ids,tiers,names,alt,msg,only){
   var API='https://api.steampowered.com/IWishlistService/',q='',errs=0;
   var box=document.createElement('div');
   box.setAttribute('style','position:fixed;top:16px;left:0;right:0;margin:0 auto;width:fit-content;max-width:90vw;z-index:2147483647;background:rgb(27,40,56);color:white;border:1px solid rgb(102,192,244);border-radius:6px;padding:10px 16px;font:14px sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.5)');
@@ -5628,7 +5675,7 @@ function swrApplyCats(ids,tiers,names,alt,msg){
       for(var w=0;w<4&&w<n;w++){next();}
     });
   };
-  var catId=[0,0,0,0],cur={},made={},used=false;
+  var catId=names.map(function(){return 0;}),cur={},made={},used=false;
   show(msg.check);
   return fetch('/pointssummary/ajaxgetasyncconfig',{credentials:'include'}).then(function(r){return r.json();}).then(function(d){
     var tok=d&&d.data&&d.data.webapi_token;
@@ -5656,22 +5703,45 @@ function swrApplyCats(ids,tiers,names,alt,msg){
   }).then(function(){
     var ops=[];
     for(var i=0;i<ids.length;i++){
-      var app=ids[i],k=Number(tiers.charAt(i)),want=(k>=0&&k<4)?catId[k]:0,s=cur[app]||{};
+      var app=ids[i],k=Number(tiers.charAt(i)),want=(k>=0&&k<names.length)?catId[k]:0,s=cur[app]||{};
       if(want&&!s[want]&&!made[app]){ops.push([1,app,want]);}
-      for(var id in s){if(Number(id)!==want){ops.push([0,app,Number(id)]);}}
+      for(var id in s){var cid=Number(id);if(cid!==want&&(!only||cid===catId[4])){ops.push([0,app,cid]);}}
     }
     return pool(ops,function(o){return call(o[0]?'AddWishlistItemCategory':'RemoveWishlistItemCategory',pAdd(o[1],o[2]),true);},msg.apply);
   }).then(function(){box.remove();return errs;},function(e){box.remove();throw e;});
 }
 
-// 区切り（resultTiers）→ カテゴリ番号（0〜3）。区切りがないランキングは null
+// Steam に反映する順番：☑（今から買う）を一番上に（順位の順）、残りは順位の順。
+// 返す配列の要素は {g:ゲーム, i:元の順位の番号, b:今から買うか}
+function syncRanked(){
+  var ranked=getRankedGames(),buy=(state&&state.buy)||{},cur=shareStats(ranked).cur,top=[],rest=[];
+  for(var i=0;i<ranked.length;i++){
+    var g=ranked[i],b=!!(buy[g.appid]&&buyable(g,cur));
+    (b?top:rest).push({g:g,i:i,b:b});
+  }
+  return top.concat(rest);
+}
+function syncBuyCount(){
+  var list=syncRanked(),n=0;
+  for(var i=0;i<list.length;i++) if(list[i].b) n++;
+  return n;
+}
+// 反映の順番ごとのカテゴリ番号（0〜3=区切り、4=今から買う、9=なし）。区切りも ☑ もないときは null
 var CAT_TIER_INDEX={top:0,mid:1,low:2,bottom:3};
 function syncCatTiers(){
-  var ranked=getRankedGames(),tiers=resultTiers(ranked.length);
-  if(!tiers) return null;
-  var s='';
-  for(var i=0;i<ranked.length;i++){ var k=CAT_TIER_INDEX[tiers(i)]; s+=(k===undefined?'9':String(k)); }
-  return s;
+  var list=syncRanked(),tiers=resultTiers(list.length),s='',any=false;
+  for(var i=0;i<list.length;i++){
+    if(list[i].b){ s+='4'; any=true; continue; }
+    var k=tiers?CAT_TIER_INDEX[tiers(list[i].i)]:undefined;
+    s+=(k===undefined?'9':String(k));
+  }
+  return (tiers||any)?s:null;
+}
+// カテゴリのオプションがオフのとき：「今から買う」だけを付け外しする（4=付ける、9=外す）。☑ がなければ null
+function syncBuyTiers(){
+  var list=syncRanked(),s='',any=false;
+  for(var i=0;i<list.length;i++){ s+=list[i].b?'4':'9'; if(list[i].b) any=true; }
+  return any?s:null;
 }
 
 var syncCats=false;
@@ -5688,16 +5758,18 @@ function setSyncCats(on){
 function buildBookmarklet(){
   var mNo=jsEsc(gt('bmMsgNoSession')),mDone=jsEsc(gt('bmMsgDone')),mFail=jsEsc(gt('bmMsgFail')),mErr=jsEsc(gt('bmMsgError')),mSite=jsEsc(gt('bmMsgWrongSite'));
   var ids=(lastSyncIds||[]).join(',');
-  var tiers=syncCats?syncCatTiers():null;
+  // カテゴリのオプションがオンなら区切りと「今から買う」、オフでも ☑ があれば「今から買う」だけ付ける
+  var only=!syncCats;
+  var tiers=syncCats?syncCatTiers():syncBuyTiers();
   // カテゴリを付けるときは、並べ替えのあとにカテゴリ付与を続けてから完了を出す
   var after="alert('"+mDone+"');location.replace(location.href.split(String.fromCharCode(35))[0]);";
   var cats='';
   if(tiers){
     var nm=[],al=[];
-    for(var k=0;k<4;k++){ nm.push("'"+jsEsc(gt('catName'+k))+"'"); al.push("'"+jsEsc(gt('catAlt'+k))+"'"); }
+    for(var k=0;k<5;k++){ nm.push("'"+jsEsc(gt('catName'+k))+"'"); al.push("'"+jsEsc(gt('catAlt'+k))+"'"); }
     var src=swrApplyCats.toString().replace(/\s*\n\s*/g,'');
     cats="var swrCats="+src+";";
-    after="swrCats(ids,'"+tiers+"',["+nm.join(',')+"],["+al.join(',')+"],{check:'"+jsEsc(gt('bmMsgCatCheck'))+"',apply:'"+jsEsc(gt('bmMsgCatApply'))+"'})"
+    after="swrCats(ids,'"+tiers+"',["+nm.join(',')+"],["+al.join(',')+"],{check:'"+jsEsc(gt('bmMsgCatCheck'))+"',apply:'"+jsEsc(gt('bmMsgCatApply'))+"'},"+(only?'true':'false')+")"
       +".then(function(n){alert('"+jsEsc(gt('bmMsgCatDone'))+"'+(n?' '+'"+jsEsc(gt('bmMsgCatSome'))+"'.replace('{n}',n):''));location.replace(location.href.split(String.fromCharCode(35))[0]);},"
       +"function(e){alert('"+jsEsc(gt('bmMsgCatFail'))+"'+e.message);location.replace(location.href.split(String.fromCharCode(35))[0]);});";
   }
@@ -5746,7 +5818,11 @@ function refreshSyncModal(){
   var bm=document.getElementById('bm-code');
   if(bm) bm.value=buildBookmarklet();
   var rd=document.getElementById('bm-ready');
-  if(rd) rd.textContent=gf('bmReady',{n:lastSyncIds.length});
+  var bn=syncBuyCount();
+  if(rd){
+    rd.textContent=gf('bmReady',{n:lastSyncIds.length});
+    if(bn){ rd.appendChild(document.createElement('br')); rd.appendChild(document.createTextNode(gf('bmBuyNote',{n:bn}))); }
+  }
   var ov=document.getElementById('bm-ov1');
   if(ov) ov.className='bm-ov'+(bmIsReady()?' done':'');
   var names=document.querySelectorAll('.bm-mock-ghost,.bm-mock-pill');
@@ -5760,11 +5836,12 @@ function refreshSyncModal(){
 function renderSyncCats(){
   var tiers=syncCatTiers();
   var blocks=document.querySelectorAll('.bm-cat');
-  var map='',tabs='',from=[],cnt=[0,0,0,0],i,k;
+  var map='',tabs='',from=[],cnt=[0,0,0,0,0],i,k,order=[4,0,1,2,3];
   if(tiers){
-    for(i=0;i<tiers.length;i++){ k=Number(tiers.charAt(i)); if(k<4){ if(!cnt[k]) from[k]=i+1; cnt[k]++; } }
+    for(i=0;i<tiers.length;i++){ k=Number(tiers.charAt(i)); if(k<5){ if(!cnt[k]) from[k]=i+1; cnt[k]++; } }
     tabs='<span class="on">'+esc(gf('bmCatAll',{n:tiers.length}))+'</span>';
-    for(k=0;k<4;k++){
+    for(var oi=0;oi<order.length;oi++){
+      k=order[oi];
       if(!cnt[k]) continue;
       map+='<span class="r">'+esc(gf('bmCatRange',{a:from[k],b:from[k]+cnt[k]-1}))+'</span><span>'+esc(gt('catName'+k))+'</span><span class="n">'+esc(gf('bmCatCount',{n:cnt[k]}))+'</span>';
       tabs+='<span>'+esc(gt('catName'+k))+'</span>';
@@ -5814,8 +5891,7 @@ function copyBookmarklet(btnId,labelKey){
 }
 
 function syncToSteam(){
-  var ranked=getRankedGames();
-  var ids=ranked.map(function(g){return parseInt(g.appid,10);});
+  var ids=syncRanked().map(function(x){return parseInt(x.g.appid,10);});
   lastSyncIds=ids;
   lastSyncCode=JSON.stringify(ids);
   var box=document.getElementById('sync-code');
@@ -5865,6 +5941,7 @@ function mkGame(appid,d,price){
     orig:(po&&po.initial_formatted)?po.initial_formatted:'',
     // Steam の final はどの通貨でも 100 倍の値（¥2,480 → 248000、$19.99 → 1999）
     pnum:(po&&po.final)?po.final/100:null,
+    onum:(po&&po.initial)?po.initial/100:null,
     cur:(po&&po.currency)?po.currency:'',
     pre:!!(d.release_date&&d.release_date.coming_soon),
     demo:(d.type==='demo')
@@ -5901,6 +5978,7 @@ function mkGameFromItem(appid,it,cur){
     disc:(p&&p.pct>0)?p.pct:0,
     orig:(p&&p.pct>0)?p.of:'',
     pnum:(p&&p.final)?p.final/100:null,
+    onum:(p&&p.orig)?p.orig/100:null,
     cur:p?(cur||''):'',
     pre:!!it.soon,
     demo:false
@@ -5970,7 +6048,89 @@ function renderSaleSummary(){
   if(s>0||b>0){ el.style.display=''; el.textContent=gf('rSaleSummary',{s:s,b:b}); }
   else{ el.style.display='none'; }
   if(cr) cr.style.display=hasLow?'':'none';
+  renderBuySim();
 }
+
+// ===== 購入シミュレーション =====
+// 結果の表でチェックしたゲームの合計を、下に固定した帯に出す。選んだものは state.buy（appid→1）に保存する。
+// 合計はシェア画像と同じく、一番多い通貨のゲームだけで出す
+function buyable(g,cur){ return !!(gamePrice(g)&&gameCur(g)===cur); }
+// 定価。古い保存データ（onum なし）は割引率から逆算する
+function origPrice(g){
+  var p=gamePrice(g);
+  if(!p) return 0;
+  if(g.onum&&g.onum>=p) return g.onum;
+  if(g.disc>0&&g.disc<100){
+    var o=p/(1-g.disc/100);
+    return gameCur(g)==='JPY'?Math.round(o):Math.round(o*100)/100;
+  }
+  return p;
+}
+function buyChkHtml(g,cur){
+  if(!buyable(g,cur)) return '<span class="buy-pad"></span>';
+  var on=state.buy&&state.buy[g.appid],lab=esc(gt('bsChk'));
+  return '<input type="checkbox" class="buy-chk" data-buy="'+g.appid+'"'+(on?' checked':'')+' aria-label="'+lab+'" title="'+lab+'">';
+}
+function toggleBuy(id,on){
+  if(!state.buy) state.buy={};
+  if(on) state.buy[id]=1; else delete state.buy[id];
+  saveState();
+  renderBuySim(true);
+}
+// まとめて選ぶ（top=値段のある上位10本、sale=セール中、none=解除）。今の選択は置き換える
+function buyPick(mode){
+  var ranked=getRankedGames(),cur=shareStats(ranked).cur,sel={},n=0;
+  for(var i=0;i<ranked.length;i++){
+    var g=ranked[i];
+    if(!buyable(g,cur)) continue;
+    if(mode==='top'&&n<10){ sel[g.appid]=1; n++; }
+    else if(mode==='sale'&&g.disc>0){ sel[g.appid]=1; }
+  }
+  state.buy=sel;
+  saveState();
+  var els=document.querySelectorAll('#result-tbody .buy-chk');
+  for(var j=0;j<els.length;j++) els[j].checked=!!sel[els[j].getAttribute('data-buy')];
+  renderBuySim(true);
+}
+function renderBuySim(bump){
+  var el=document.getElementById('buy-sim'),sum=document.getElementById('buy-sim-sum');
+  if(!el||!sum||typeof state==='undefined'||!state||!state.games) return;
+  var cur=shareStats(state.games).cur,n=0,tot=0,org=0,any=false;
+  for(var i=0;i<state.games.length;i++){
+    var g=state.games[i];
+    if(!buyable(g,cur)) continue;
+    any=true;
+    if(state.buy&&state.buy[g.appid]){ n++; tot+=gamePrice(g); org+=origPrice(g); }
+  }
+  renderResultTotal(cur,n,tot,org,bump);
+  if(!any){ el.style.display='none'; return; }
+  el.style.display='';
+  if(!n){ sum.innerHTML='<span class="bs-hint">'+esc(gt('bsHint'))+'</span>'; return; }
+  var h='<span class="bs-n">'+esc(gf('bsCount',{n:n}))+'</span><b class="bs-total">'+esc(fmtMoney(tot,cur))+'</b>';
+  if(org-tot>0.005) h+='<span class="bs-save">'+esc(gf('bsSave',{orig:fmtMoney(org,cur),save:fmtMoney(org-tot,cur)}))+'</span>';
+  sum.innerHTML=h;
+  if(bump){ var b=sum.querySelector('.bs-total'); if(b){ b.classList.add('bump'); } }
+}
+// 結果の見出しの下：全部買ったらの総額と、☑（今から買う）の合計
+function renderResultTotal(cur,n,tot,org,bump){
+  var el=document.getElementById('result-total');
+  if(!el) return;
+  var s=shareStats(state.games);
+  if(!s.total){ el.style.display='none'; return; }
+  var h='<div class="share-total-lead">'+esc(gf('shImgLead',{n:s.n}))+'</div>'
+    +'<div class="share-total-num">'+esc(fmtMoney(s.total,s.cur))+'</div>';
+  if(n){
+    h+='<div class="rt-buy"><span>'+esc(gf('rtBuy',{n:n}))+'</span><b class="rt-buy-num'+(bump?' bump':'')+'">'+esc(fmtMoney(tot,cur))+'</b>';
+    if(org-tot>0.005) h+='<span class="rt-buy-save">'+esc(gf('rtSave',{save:fmtMoney(org-tot,cur)}))+'</span>';
+    h+='</div>';
+  }
+  el.innerHTML=h;
+  el.style.display='';
+}
+document.addEventListener('change',function(e){
+  var tg=e.target;
+  if(tg&&tg.className==='buy-chk') toggleBuy(tg.getAttribute('data-buy'),tg.checked);
+});
 
 var lowFetching=false;
 
@@ -6813,7 +6973,7 @@ function renderPodium(ranked){
 }
 
 function renderResultTable(ranked){
-  var html='',tiers=resultTiers(ranked.length),prevTier='';
+  var html='',tiers=resultTiers(ranked.length),prevTier='',bcur=shareStats(ranked).cur;
   for(var i=0;i<ranked.length;i++){
     var g=ranked[i];
     var tier=tiers?tiers(i):'',tlab='';
@@ -6827,7 +6987,7 @@ function renderResultTable(ranked){
     html+='<td class="rt-handle">⠿</td>';
     html+='<td class="rt-rank">'+rank+'</td>';
     html+='<td><img class="rt-thumb" src="'+g.capsule+'" alt="" onerror="this.style.opacity=0.2"></td>';
-    html+='<td class="rt-title">'+tlab+'<a href="https://store.steampowered.com/app/'+g.appid+'/" target="_blank" rel="noopener">'+esc(g.name)+'</a><div class="rt-sub" data-pl="'+g.appid+'">'+priceInfoHtml(g)+'</div></td>';
+    html+='<td class="rt-title">'+buyChkHtml(g,bcur)+tlab+'<a href="https://store.steampowered.com/app/'+g.appid+'/" target="_blank" rel="noopener">'+esc(g.name)+'</a><div class="rt-sub" data-pl="'+g.appid+'">'+priceInfoHtml(g)+'</div></td>';
     html+='<td style="font-size:.72rem;color:var(--text2);white-space:nowrap">'+(g.release||'')+'</td>';
     html+='<td class="rt-wins">'+sc.wins+'</td>';
     html+='<td class="rt-losses">'+sc.losses+'</td>';
@@ -7075,7 +7235,7 @@ function prepareShareClone(doc,ranked){
   if(!cap) return;
   var s=shareStats(ranked);
   // 操作用の表示と、自動広告が差し込んだもの（画像にすると空白の箱になる）は消す
-  var rm=cap.querySelectorAll('.result-hint,#result-subtitle,ins.adsbygoogle,.google-auto-placed,iframe');
+  var rm=cap.querySelectorAll('.result-hint,#result-subtitle,#result-total,ins.adsbygoogle,.google-auto-placed,iframe,.buy-chk,.buy-pad');
   for(var i=0;i<rm.length;i++) rm[i].parentNode.removeChild(rm[i]);
   // 表は 順位・画像・タイトル（価格・セール）だけ残す
   var drop=[7,6,5,4,0];
