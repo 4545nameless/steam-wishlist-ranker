@@ -1,0 +1,52 @@
+# Steam Wishlist Ranker のインスタ自動投稿（sns/run.mjs）
+# 火・木・土の 12:00（日本時間）。試運転のあいだ（/sns/admin で投稿がオフ）は、絵を作って記録するだけ
+# 手で動かすとき: GitHub の Actions → sns → Run workflow
+name: sns
+on:
+  schedule:
+    - cron: '0 3 * * 2,4,6'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'auto＝設定のとおり / dry＝作るだけ / post＝投稿する'
+        type: choice
+        options: [auto, dry, post]
+        default: auto
+      topic:
+        description: 'ネタを決めるとき（pick1 cond low total top ending salecal）。空なら自動'
+        type: string
+        default: ''
+      force:
+        description: '今日もう作っていても作る'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: sns
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: sns
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # 日本語の予備のフォント（書体は Google Fonts から読むが、無い字のため）
+      - run: sudo apt-get install -y -qq fonts-noto-cjk > /dev/null
+      - run: npm install --no-audit --no-fund
+      - name: 作る・投稿する
+        env:
+          SNS_KEY: ${{ secrets.SNS_KEY }}
+          SNS_BROWSER: chrome
+          # インスタ @steamwishlistranker のアカウントの番号（Meta の画面に出る数字。秘密ではない）。鍵から探せないときに書く
+          IG_USER: ''
+          MODE: ${{ inputs.mode || 'auto' }}
+          TOPIC: ${{ inputs.topic || '' }}
+          FORCE: ${{ inputs.force && '--force' || '' }}
+        run: node run.mjs --mode "$MODE" ${TOPIC:+--topic "$TOPIC"} $FORCE

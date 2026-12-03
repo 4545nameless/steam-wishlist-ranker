@@ -1,0 +1,12 @@
+{
+  "name": "swr-sns",
+  "private": true,
+  "type": "module",
+  "description": "Steam Wishlist Ranker のインスタ自動投稿（GitHub Actions で動かす）",
+  "scripts": {
+    "local": "node run.mjs --local --all"
+  },
+  "dependencies": {
+    "playwright-core": "1.65.1"
+  }
+}
