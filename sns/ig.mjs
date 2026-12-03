@@ -54,14 +54,29 @@ async function waitReady(id, token) {
   throw new Error('インスタの準備が終わりませんでした');
 }
 
+// 画像の入れ物を作る。置いたばかりの絵は KV の都合で、ほかの地域からは最大1分ほど見えない。
+// そのときインスタは「Only photo or video can be accepted as media type」（9004）を返すので、待ってやり直す
+async function createImage(token, user, params) {
+  for (let i = 0; ; i++) {
+    try {
+      return (await call('POST', `/${user}/media`, params, token)).id;
+    } catch (e) {
+      const notYet = e.code === 9004 || /media type|download|fetch/i.test(e.message);
+      if (!notYet || i >= 5) throw e;
+      console.warn(`インスタが絵を読めませんでした。${20 * (i + 1)}秒待ってやり直します（${i + 1}/5）`);
+      await sleep(20000 * (i + 1));
+    }
+  }
+}
+
 // 画像（1〜10枚）を投稿する → { id, permalink }
 export async function publishImages(token, user, urls, caption) {
   let cid;
   if (urls.length === 1) {
-    cid = (await call('POST', `/${user}/media`, { image_url: urls[0], caption }, token)).id;
+    cid = await createImage(token, user, { image_url: urls[0], caption });
   } else {
     const kids = [];
-    for (const u of urls.slice(0, 10)) kids.push((await call('POST', `/${user}/media`, { image_url: u, is_carousel_item: 'true' }, token)).id);
+    for (const u of urls.slice(0, 10)) kids.push(await createImage(token, user, { image_url: u, is_carousel_item: 'true' }));
     for (const k of kids) await waitReady(k, token);
     cid = (await call('POST', `/${user}/media`, { media_type: 'CAROUSEL', children: kids.join(','), caption }, token)).id;
   }
