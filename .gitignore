@@ -1,7 +1,15 @@
 steam-wishlist-ranker記録.txt
 CLAUDE.md
 # 告知用のスクショ・画像
-promo/
+promo/*
+# 縦長動画を作るプログラムだけ残す（集めたデータ・画像・音・書き出しは作り直せるので外す）
+!promo/shorts/
+promo/shorts/node_modules/
+promo/shorts/data/
+promo/shorts/capture/tmp/
+promo/shorts/public/games/
+promo/shorts/public/app/
+promo/shorts/public/audio/bgm.wav
 
 # インスタ自動投稿の作業用
 sns/node_modules/
