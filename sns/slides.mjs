@@ -102,6 +102,9 @@ window.fit = function () {
     var over = maxh ? function () { return box.offsetHeight > maxh; }
       : function () { return box.scrollHeight > box.clientHeight + 1 || box.scrollWidth > box.clientWidth + 1; };
     while (over() && fs > min) { fs -= 2; el.style.fontSize = fs + 'px'; }
+    // 字の大きさを px で決めている一覧（値引きの一覧）は、全体を縮めて収める
+    var zm = box.querySelector('[data-zoom]'), z = 1;
+    while (zm && over() && z > 0.7) { z -= 0.03; zm.style.zoom = z; }
   });
 };`;
 
@@ -184,7 +187,7 @@ export function end(sp, foot) {
 // 値引きの一覧（5本まで）。rows: [{ img, name, orig, fin, pct, low, note }]
 export function deals(sp, foot) {
   return page(`${sp.kicker ? `<div class="kick">${esc(sp.kicker)}</div>` : ''}<div class="ttl">${rich(sp.title)}</div>` +
-    `<div class="fit" data-fit="20"><div class="dl" data-fs>` + sp.rows.map((r) =>
+    `<div class="fit" data-fit="20"><div class="dl" data-zoom>` + sp.rows.map((r) =>
       `<div class="dr"><div class="hi">${r.img ? `<img src="${esc(r.img)}" alt="">` : ''}</div><div class="tx"><div class="nm">${esc(r.name)}</div>` +
       `<div class="pr"><s>${esc(r.orig)}</s><b>${esc(r.fin)}</b><i>-${r.pct}%</i>${r.low ? '<u>過去最安値</u>' : ''}</div>` +
       `${r.note ? `<div class="nt">${esc(r.note)}</div>` : ''}</div></div>`).join('') +

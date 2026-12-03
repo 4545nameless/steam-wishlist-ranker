@@ -67,7 +67,8 @@ function cond(ctx) {
     return {
       title: c.k + 'の' + gs.length + '本',
       cover: { kicker: 'Steamセール', q: c.q, a: `【${top.name}】が\nいま【${yen(top.fin)}】`, subA: `ほか${gs.length - 1}本も${c.k}`, posters: gs.filter((g) => g.cap).map((g) => g.cap) },
-      slides: dealSlides(`${c.k}の【${gs.length}本】`, gs),
+      // 「¥1,000以 / 下の5本」のように切れないよう、2つの条件は2行に分ける
+      slides: dealSlides(`${c.k.replace(' ', '\n')}の【${gs.length}本】`, gs),
       caption: { lines: gs.map(priceLine), ask: 'どれ買う？ 持ってるのがあったら教えて' },
     };
   }
