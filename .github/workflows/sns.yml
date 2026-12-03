@@ -45,7 +45,7 @@ jobs:
           SNS_KEY: ${{ secrets.SNS_KEY }}
           SNS_BROWSER: chrome
           # インスタ @steamwishlistranker のアカウントの番号（Meta の画面に出る数字。秘密ではない）。鍵から探せないときに書く
-          IG_USER: ''
+          IG_USER: '17841473701705498'
           MODE: ${{ inputs.mode || 'auto' }}
           TOPIC: ${{ inputs.topic || '' }}
           FORCE: ${{ inputs.force && '--force' || '' }}
