@@ -4,7 +4,8 @@
 name: sns
 on:
   schedule:
-    - cron: '0 3 * * 2,4,6'
+    # 12-06: ちょうどの時刻は GitHub が混んで数時間遅れる（12/5 12:00 の回が 20:21 に出た）。分をずらす
+    - cron: '7 3 * * 2,4,6'
   workflow_dispatch:
     inputs:
       mode:
