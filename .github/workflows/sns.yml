@@ -3,9 +3,7 @@
 # 手で動かすとき: GitHub の Actions → sns → Run workflow
 name: sns
 on:
-  schedule:
-    # 12-06: ちょうどの時刻は GitHub が混んで数時間遅れる（12/5 12:00 の回が 20:21 に出た）。分をずらす
-    - cron: '7 3 * * 2,4,6'
+  # 12-10: 時刻は Cloudflare の Worker「sns-clock」から workflow_dispatch で動かす（GitHub の schedule は 9〜14時間遅れたため外した）
   workflow_dispatch:
     inputs:
       mode:
