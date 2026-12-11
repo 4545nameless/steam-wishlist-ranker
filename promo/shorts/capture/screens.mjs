@@ -21,7 +21,7 @@ await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 2.77, isMob
 await page.setRequestInterception(true);
 page.on('request', (req) => {
   const u = new URL(req.url());
-  if (/googlesyndication|doubleclick|googletagmanager|google-analytics|adservice/.test(u.hostname)) return req.abort();
+  if (/googlesyndication|doubleclick|googletagmanager|google-analytics|adservice|shinobi/.test(u.hostname)) return req.abort();
   if (u.hostname !== 'swr.test') return req.continue();
   let p = decodeURIComponent(u.pathname);
   if (p === '/') p = '/index.html';

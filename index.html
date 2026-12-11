@@ -21,6 +21,14 @@
 <meta name="twitter:title" content="Steam Wishlist Ranker">
 <meta name="twitter:description" content="ゲーム感覚で選んでいくだけで、Steamのウィッシュリストを「次に買う順」にランキング化。そのままSteamに反映できる無料ツール。">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5922701022521864" crossorigin="anonymous"></script>
+<script>
+// 忍者AdMax（2026-12-11・審査中）。スマホは300x250、パソコンは728x90の枠だけを読み込む。通常タグなので読み込み中に書き出す
+function admaxTag(){
+  var sp=!!(window.matchMedia&&window.matchMedia("(max-width: 767px)").matches);
+  var id=sp?"255affead2873f9df0931a7a09e658ea":"a7a1056fb6388b78418e3d2403a99563";
+  document.write("<scr"+"ipt src=\"https://adm.shinobi.jp/s/"+id+"\"></scr"+"ipt>");
+}
+</script>
 <script src="https://unpkg.com/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -423,6 +431,7 @@ details.bm-card .bm-once+*{}
 /* 手動の広告枠（AD_SLOTS に ID が入っているものだけ表示）。ボタンから離して置く */
 .ad-slot{width:100%;max-width:900px;margin:40px auto 8px}
 .ad-slot:empty{display:none}
+.admax{text-align:center;line-height:0}
 /* ほかのアプリの紹介。AdSense の枠が空のあいだだけ出す（2026-11-30） */
 .house{display:flex;gap:12px;align-items:center;padding:10px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius2);color:var(--text);text-decoration:none}
 .house:hover{border-color:var(--border2)}
@@ -606,7 +615,7 @@ tr.sale td.rt-title{border-left:3px solid #7bb51d}
     </ul>
     <p class="info-links"><a href="guide" data-page="guide" data-g="lnkGuide">遊び方ガイド</a><span class="ft-sep">·</span><a href="faq" data-page="faq" data-g="lnkFaq">よくある質問</a><span class="ft-sep">·</span><a href="articles/" data-page="articles" data-g="lnkArticles">記事</a></p>
   </section>
-  <div class="ad-slot" data-slot="start"></div>
+  <div class="ad-slot" data-slot="start"><div class="admax"><!-- admax --><script>admaxTag();</script><!-- admax --></div></div>
   <div class="footer-links">
     <a href="guide" data-page="guide" data-g="lnkGuide">遊び方ガイド</a>
     <span class="ft-sep">·</span>
@@ -860,7 +869,7 @@ tr.sale td.rt-title{border-left:3px solid #7bb51d}
       <button class="btn btn-dark btn-sm" onclick="buyPick('none')" data-g="bsClear">解除</button>
     </span>
   </div>
-  <div class="ad-slot" data-slot="result"></div>
+  <div class="ad-slot" data-slot="result"><div class="admax"><!-- admax --><script>admaxTag();</script><!-- admax --></div></div>
 </div>
 
 <div class="round-complete-overlay" id="round-complete">
@@ -7216,7 +7225,7 @@ function renderHouse(){
   var els=document.querySelectorAll('.ad-slot');
   for(i=0;i<els.length;i++){
     var el=els[i];
-    if(AD_SLOTS[el.getAttribute('data-slot')]) continue;
+    if(AD_SLOTS[el.getAttribute('data-slot')]||el.querySelector('.admax')) continue;
     a=apps[Math.floor(housePick*apps.length)];
     el.innerHTML='<a class="house" href="'+a.href+'" target="_blank" rel="noopener"><img src="'+a.img+'" alt="" width="160" height="84" loading="lazy"><span class="house-t"><small>'+esc(gt('houseLabel'))+'</small><b>'+esc(a.name)+'</b><span>'+esc(a.text)+'</span></span></a>';
   }
@@ -7235,7 +7244,7 @@ function prepareShareClone(doc,ranked){
   if(!cap) return;
   var s=shareStats(ranked);
   // 操作用の表示と、自動広告が差し込んだもの（画像にすると空白の箱になる）は消す
-  var rm=cap.querySelectorAll('.result-hint,#result-subtitle,#result-total,ins.adsbygoogle,.google-auto-placed,iframe,.buy-chk,.buy-pad');
+  var rm=cap.querySelectorAll('.result-hint,#result-subtitle,#result-total,ins.adsbygoogle,.google-auto-placed,.admax,.ad-slot,iframe,.buy-chk,.buy-pad');
   for(var i=0;i<rm.length;i++) rm[i].parentNode.removeChild(rm[i]);
   // 表は 順位・画像・タイトル（価格・セール）だけ残す
   var drop=[7,6,5,4,0];
