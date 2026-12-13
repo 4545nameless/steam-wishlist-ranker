@@ -3909,12 +3909,12 @@ var FLOW22_ADD = {
 
 // ほかのアプリの紹介（広告枠が空のあいだの紹介と、フッターのリンク）。アニバコは日本語だけなので ja のときだけ出す
 var FLOW23_ADD = {
-  ja: { houseLabel: 'つくった人のほかのアプリ', ftMore: 'ほかのアプリ', houseDddName: '夢絵日記', houseDdd: '見た夢を書くと、ばくが絵日記にしてくれる', houseAni: '今期のアニメをスワイプで選ぶと、配信日に合わせて見ていない話が溜まっていく' },
-  en: { houseLabel: 'More apps by the same maker', ftMore: 'More apps', houseDddName: 'Daydream Diary', houseDdd: 'Write down a dream, and Baku turns it into a picture diary.', houseAni: 'Swipe to pick this season’s anime, and unwatched episodes pile up on their air dates.' },
-  zh: { houseLabel: '同一作者的其他应用', ftMore: '其他应用', houseDddName: 'Daydream Diary', houseDdd: '写下你做的梦，貘会把它画成图画日记。', houseAni: '滑动挑选本季动画，未看的集数会按播出日自动累积。' },
-  ru: { houseLabel: 'Другие приложения автора', ftMore: 'Другие приложения', houseDddName: 'Daydream Diary', houseDdd: 'Запишите сон, и Баку превратит его в дневник с рисунком.', houseAni: 'Выбирайте аниме сезона свайпом, а непросмотренные серии копятся по датам выхода.' },
-  pt: { houseLabel: 'Outros apps do mesmo criador', ftMore: 'Mais apps', houseDddName: 'Daydream Diary', houseDdd: 'Escreva um sonho e o Baku o transforma num diário ilustrado.', houseAni: 'Escolha os animes da temporada deslizando, e os episódios não vistos se acumulam nas datas de estreia.' },
-  de: { houseLabel: 'Weitere Apps vom selben Entwickler', ftMore: 'Weitere Apps', houseDddName: 'Daydream Diary', houseDdd: 'Schreib einen Traum auf, und Baku macht daraus ein Bildertagebuch.', houseAni: 'Wähle die Anime der Saison per Wischen, ungesehene Folgen sammeln sich zum Sendetermin.' }
+  ja: { houseJs: 'パチンコの演出で回すたびに1年進み、最後に一生の結末が決まるブラウザゲーム（異世界転生・声優人生・VTuber人生）', houseLabel: 'つくった人のほかのアプリ', ftMore: 'ほかのアプリ', houseDddName: '夢絵日記', houseDdd: '見た夢を書くと、ばくが絵日記にしてくれる', houseAni: '今期のアニメをスワイプで選ぶと、配信日に合わせて見ていない話が溜まっていく' },
+  en: { houseJs: 'A browser slot game where each spin is a year of your life (Japanese only)', houseLabel: 'More apps by the same maker', ftMore: 'More apps', houseDddName: 'Daydream Diary', houseDdd: 'Write down a dream, and Baku turns it into a picture diary.', houseAni: 'Swipe to pick this season’s anime, and unwatched episodes pile up on their air dates.' },
+  zh: { houseJs: '每转一次就过一年、最后决定一生结局的网页老虎机游戏（仅日语）', houseLabel: '同一作者的其他应用', ftMore: '其他应用', houseDddName: 'Daydream Diary', houseDdd: '写下你做的梦，貘会把它画成图画日记。', houseAni: '滑动挑选本季动画，未看的集数会按播出日自动累积。' },
+  ru: { houseJs: 'Браузерный слот, где каждый спин — год вашей жизни (только на японском)', houseLabel: 'Другие приложения автора', ftMore: 'Другие приложения', houseDddName: 'Daydream Diary', houseDdd: 'Запишите сон, и Баку превратит его в дневник с рисунком.', houseAni: 'Выбирайте аниме сезона свайпом, а непросмотренные серии копятся по датам выхода.' },
+  pt: { houseJs: 'Um jogo de slot no navegador em que cada giro é um ano da sua vida (só em japonês)', houseLabel: 'Outros apps do mesmo criador', ftMore: 'Mais apps', houseDddName: 'Daydream Diary', houseDdd: 'Escreva um sonho e o Baku o transforma num diário ilustrado.', houseAni: 'Escolha os animes da temporada deslizando, e os episódios não vistos se acumulam nas datas de estreia.' },
+  de: { houseJs: 'Ein Browser-Slotspiel, bei dem jeder Dreh ein Lebensjahr ist (nur auf Japanisch)', houseLabel: 'Weitere Apps vom selben Entwickler', ftMore: 'Weitere Apps', houseDddName: 'Daydream Diary', houseDdd: 'Schreib einen Traum auf, und Baku macht daraus ein Bildertagebuch.', houseAni: 'Wähle die Anime der Saison per Wischen, ungesehene Folgen sammeln sich zum Sendetermin.' }
 };
 (function(){
   for (var lg in FLOW23_ADD) {
@@ -7215,6 +7215,7 @@ function initAdSlots(){
 function houseApps(){
   var ja=currentLang==='ja',list=[];
   if(ja) list.push({name:'アニバコ',href:'https://anibako.pages.dev/',img:'/house/anibako.jpg',text:gt('houseAni')});
+  list.push({name:ja?'人生スロット':'Jinsei Slot',href:'https://jinsei-slot.pages.dev/',img:'/house/jinsei-slot.jpg',text:gt('houseJs')});
   list.push({name:gt('houseDddName'),href:'https://daydreamdiary.swranker.workers.dev/'+(ja?'':'en'),img:ja?'/house/daydreamdiary.jpg':'/house/daydreamdiary-en.jpg',text:gt('houseDdd')});
   return list;
 }
