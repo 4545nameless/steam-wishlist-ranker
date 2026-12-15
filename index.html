@@ -432,6 +432,12 @@ details.bm-card .bm-once+*{}
 .ad-slot{width:100%;max-width:900px;margin:40px auto 8px}
 .ad-slot:empty{display:none}
 .admax{text-align:center;line-height:0}
+.demo-note{display:none;width:100%;max-width:900px;margin:0 auto 18px;padding:14px 16px;border:1px solid var(--accent2);border-radius:8px;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap}
+.demo-note b{display:block;font-size:1.05rem}
+.demo-note span{display:block;margin-top:4px;font-size:.85rem;line-height:1.6;color:var(--text2)}
+.demo-note .btn{text-decoration:none}
+.demo-view .demo-note{display:flex}
+.demo-view #screen-result .result-actions,.demo-view #txt-popup-note,.demo-view .follow-note{display:none}
 /* ほかのアプリの紹介。AdSense の枠が空のあいだだけ出す（2026-11-30） */
 .house{display:flex;gap:12px;align-items:center;padding:10px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius2);color:var(--text);text-decoration:none}
 .house:hover{border-color:var(--border2)}
@@ -583,6 +589,7 @@ tr.sale td.rt-title{border-left:3px solid #7bb51d}
       <button class="btn btn-steam" id="btn-fetch" onclick="fetchWishlist()" id="txt-btn-fetch">🚀 取得してスタート</button>
       <button class="btn btn-dark" onclick="loadSaved()" id="txt-btn-saved">💾 前回の続きから</button>
       <button class="btn btn-dark" onclick="loadDemo()" id="txt-btn-demo">🎲 デモで試す</button>
+      <a class="btn btn-dark" href="demo" style="text-decoration:none" data-g="demoLink">📋 完成したランキングの例を見る</a>
     </div>
     <div class="input-group privacy-note">
       <div class="input-hint">
@@ -822,6 +829,7 @@ tr.sale td.rt-title{border-left:3px solid #7bb51d}
 </div>
 
 <div id="screen-result" class="screen">
+  <div class="demo-note"><div><b data-g="demoT"></b><span id="demo-sub"></span></div><a class="btn btn-steam" href="./" data-g="demoGo"></a></div>
   <div class="result-actions">
     <button class="btn btn-gold" onclick="startNextRound()" id="txt-btn-nextround">🔄 さらに精度を上げる</button>
     <button class="btn btn-orange" onclick="startSort()" id="txt-btn-sort">📋 下位をまとめて仕分け</button>
@@ -3937,6 +3945,21 @@ var FLOW24_ADD = {
     for (var k in FLOW24_ADD[lg]) GUIDE_TEXT[lg][k] = FLOW24_ADD[lg][k];
   }
 })();
+// 完成したランキングの見本（/demo、2026-12-15）
+var FLOW25_ADD = {
+  ja: { demoT: 'これは完成したランキングの例です', demoS: '人気ゲーム{n}本を「次に買う順」に並べた見本です。値段は Steam のものです。', demoGo: '自分のウィッシュリストで作る', demoLink: '📋 完成したランキングの例を見る' },
+  en: { demoT: 'This is a sample of a finished ranking', demoS: '{n} popular games, sorted by what to buy next. Prices are from Steam.', demoGo: 'Rank my own wishlist', demoLink: '📋 See a finished ranking' },
+  zh: { demoT: '这是完成后的排名示例', demoS: '把{n}款热门游戏按“接下来想买的顺序”排列的样例。价格来自 Steam。', demoGo: '用我的愿望单来排名', demoLink: '📋 查看完成后的排名示例' },
+  ru: { demoT: 'Это пример готового рейтинга', demoS: '{n} популярных игр в порядке «что купить дальше». Цены взяты из Steam.', demoGo: 'Составить рейтинг своего списка', demoLink: '📋 Пример готового рейтинга' },
+  pt: { demoT: 'Este é um exemplo de ranking pronto', demoS: '{n} jogos populares na ordem do que comprar a seguir. Os preços são da Steam.', demoGo: 'Classificar minha lista de desejos', demoLink: '📋 Ver um ranking pronto' },
+  de: { demoT: 'Dies ist ein Beispiel für eine fertige Rangliste', demoS: '{n} beliebte Spiele, sortiert nach dem nächsten Kauf. Die Preise stammen von Steam.', demoGo: 'Meine eigene Wunschliste ordnen', demoLink: '📋 Fertige Rangliste ansehen' }
+};
+(function(){
+  for (var lg in FLOW25_ADD) {
+    for (var k in FLOW25_ADD[lg]) GUIDE_TEXT[lg][k] = FLOW25_ADD[lg][k];
+  }
+})();
+
 function gt(key){
   var l=GUIDE_TEXT[currentLang]||GUIDE_TEXT.ja;
   return l[key]||GUIDE_TEXT.ja[key]||key;
@@ -4106,6 +4129,7 @@ function changeLang(lang) {
   currentLang = lang;
   localStorage.setItem('swr_lang', lang);
   applyLang();
+  if(state&&state.demoView) showDemoResult();
 }
 
 function applyLang() {
@@ -4589,6 +4613,64 @@ function loadDemo(){
   initState(demos);
   setStatus(fmt('demoLoaded',{n:demos.length}),'green');
   setTimeout(beginFlow,400);
+}
+
+// /demo：完成したランキングの見本。何も読み込まなくても結果画面が見える（広告の審査や、初めての人に見せるため）
+// 下の値は 2026-12-15 の Steam（日本）。開いたあと /items で最新の値段と今の言語の名前に入れ替え、取れなければこのまま出す
+// state.demoView のあいだは saveState が保存しないので、その人のランキングは消えない
+// [appid, 名前, 画像, 発売日, 値段, 定価, 割引率, 値段の表示, 定価の表示]
+var DEMO_RANK=[
+  [1245620,'ELDEN RING','https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1245620/header.jpg?t=1790290043',1645744080,902000,902000,0,'¥9,020',''],
+  [1086940,'Baldur\'s Gate 3','https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1086940/48a2fcbda8565bb45025e98fd8ebde8a7203f6a0/header.jpg?t=1777363040',1691074826,849900,849900,0,'¥8,499',''],
+  [367520,'Hollow Knight','https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/367520/3c3489495136b26b34f8a9543c7f5645b99d388c/header.jpg?t=1776125684',1487959251,170000,170000,0,'¥1,700',''],
+  [1145350,'Hades II','https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1145350/91ac334a2c137d08968ccc0bc474a02579602100/header.jpg?t=1779901265',1758816089,340000,340000,0,'¥3,400',''],
+  [413150,'Stardew Valley','https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/413150/header.jpg?t=1786554168',1456509578,148000,148000,0,'¥1,480',''],
+  [504230,'Celeste','https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/504230/header.jpg?t=1714089525',1516898321,230000,230000,0,'¥2,300',''],
+  [1091500,'サイバーパンク2077','https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1091500/e9047d8ec47ae3d94bb8b464fb0fc9e9972b4ac7/header.jpg?t=1794474878',1607558400,877800,877800,0,'¥8,778',''],
+  [646570,'Slay the Spire','https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/646570/header.jpg?t=1774015376',1548258674,70000,280000,75,'¥700','¥2,800'],
+  [1687950,'ペルソナ５ ザ・ロイヤル','https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1687950/header_japanese.jpg?t=1783356822',1666324804,767800,767800,0,'¥7,678',''],
+  [292030,'ウィッチャー３　ワイルドハント　リマスター','https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/292030/4b5b1ba5061b8a992cc69ac58b4245434edb4296/header.jpg?t=1797005586',1431937260,649000,649000,0,'¥6,490',''],
+  [588650,'Dead Cells','https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/588650/header.jpg?t=1796953849',1533592604,124000,248000,50,'¥1,240','¥2,480'],
+  [814380,'Sekiro™: Shadows Die Twice - GOTY Edition','https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/814380/header.jpg?t=1762888662',1553187600,836000,836000,0,'¥8,360',''],
+  [753640,'Outer Wilds','https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/753640/079ae4a7ff4b5875adc5c63c4c0b84e5a3e6966b/header.jpg?t=1785424341',1592495439,325000,325000,0,'¥3,250',''],
+  [1174180,'Red Dead Redemption 2','https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1174180/header.jpg?t=1759502961',1575565200,499200,679300,27,'¥4,992','¥6,793'],
+  [632470,'Disco Elysium - The Final Cut','https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/632470/816ea59d6d8ac525f79a07c3a7afa94eddb3437c/header.jpg?t=1780913406',1571155260,460000,460000,0,'¥4,600',''],
+  [105600,'Terraria','https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/105600/header.jpg?t=1792530636',1305568020,120000,120000,0,'¥1,200',''],
+  [1794680,'Vampire Survivors','https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1794680/2ca07b690dde645771125ed9d9206c4c5fde4dd4/header.jpg?t=1794307910',1666281692,49900,49900,0,'¥499',''],
+  [391540,'Undertale','https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/391540/header.jpg?t=1757349115',1442332762,19600,98000,80,'¥196','¥980'],
+  [2379780,'Balatro','https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2379780/7a85430784e4d613cdb0547414d8cf16ffa45747/header.jpg?t=1790693638',1708440403,170000,170000,0,'¥1,700',''],
+  [945360,'Among Us','https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/945360/d611f3f87743b5121532023b1d3ee2dd0e96e772/header.jpg?t=1793821899',1542387646,50000,50000,0,'¥500',''],
+  [1145360,'Hades','https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1145360/header.jpg?t=1758127023',1600353507,280000,280000,0,'¥2,800',''],
+  [1966720,'Lethal Company','https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1966720/header.jpg?t=1775380053',1698095392,120000,120000,0,'¥1,200','']
+];
+function showDemoResult(){
+  var games=DEMO_RANK.map(function(d){
+    return mkGameFromItem(d[0],{name:d[1],img:d[2],date:d[3],p:{final:d[4],orig:d[5],pct:d[6],ff:d[7],of:d[8]}},'JPY');
+  });
+  var n=games.length,lang=currentLang;
+  initState(games);
+  state.demoView=1;
+  state.roundNo=3;
+  for(var i=0;i<n;i++){
+    var sc=state.scores[games[i].appid],w=Math.round((n-1-i)*9/(n-1));
+    sc.points=2000-i*20; sc.battles=9; sc.wins=w; sc.losses=9-w;
+  }
+  state.totalBattles=n*9/2;
+  state.flow={phase:'done',pool:games.slice(0,14).map(function(g){return g.appid;}),topN:8,lowW:4,fin:{mid:1,low:1}};
+  document.body.classList.add('demo-view');
+  document.getElementById('demo-sub').textContent=gf('demoS',{n:n});
+  saveAndGoResult();
+  var mine=state;
+  fetch(WORKER_URL+'/items?appids='+games.map(function(g){return g.appid;}).join(',')+'&l='+steamLang())
+    .then(function(r){ if(!r.ok) throw new Error('items'); return r.json(); })
+    .then(function(d){
+      if(state!==mine||currentLang!==lang||!d||!d.items) return;
+      for(var k=0;k<n;k++){ if(!d.items[games[k].appid]) return; }
+      state.games=games.map(function(g){ return mkGameFromItem(g.appid,d.items[g.appid],d.cur); });
+      saveAndGoResult();
+      fetchLows();
+    })
+    .catch(function(){});
 }
 
 function loadSaved(){
@@ -7318,7 +7400,7 @@ function shareToX(){
 
 function openKofi(){window.open(KOFI_URL,'_blank');}
 
-function saveState(){state.savedAt=Date.now();localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}
+function saveState(){if(state.demoView)return;state.savedAt=Date.now();localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}
 
 function showScreen(name){
   fxComboReset();
@@ -7345,6 +7427,7 @@ window.addEventListener('DOMContentLoaded',function(){
   var sid=localStorage.getItem('swr_steamid');
   if(sid)document.getElementById('steam-id').value=sid;
   try{localStorage.removeItem('swr_apikey');}catch(e){}
+  if(/\/demo\/?$/.test(location.pathname)) showDemoResult();
 });
 </script>
 </body>
